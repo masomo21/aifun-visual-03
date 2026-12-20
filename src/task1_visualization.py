@@ -19,6 +19,19 @@ def plot_distribution(data):
     colours = ['#0072B2', '#E69F00', '#009E73', '#D55E00', '#CC79A7', '#56B4E9']
 
     fig, ax = plt.subplots(figsize=(6, 4))
+
+    # Edge case: empty input -> an empty chart with a message instead of an error
+    # (max() of an empty list would raise ValueError)
+    if not frequencies:
+        ax.text(0.5, 0.5, 'No data to plot', ha='center', va='center',
+                transform=ax.transAxes, fontsize=12, color='gray')
+        ax.set_ylim(0, 1)
+        ax.set_xlabel('Category')
+        ax.set_ylabel('Frequency')
+        ax.set_title('Frequency of each category')
+        fig.tight_layout()
+        return fig
+
     bars = ax.bar(categories, frequencies,
                   color=[colours[i % len(colours)] for i in range(len(categories))])
     ax.bar_label(bars, padding=3)                 # exact count above each bar
