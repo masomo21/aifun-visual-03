@@ -12,13 +12,25 @@ def perform_eda(df):
     Parameters:
     df (DataFrame): A DataFrame containing data for EDA.
     """
-    numeric = df.select_dtypes(include='number')
+    # Numeric columns only; a column with no values at all can't be described
+    numeric = df.select_dtypes(include='number').dropna(axis=1, how='all')
+
+    # Edge case: no numeric data -> say so and return empty results instead of an error
+    if numeric.empty:
+        print('No numeric data to analyse: the DataFrame has no numeric columns, '
+              'or all numeric values are missing.')
+        return {'statistics': pd.DataFrame(), 'outliers': pd.Series(dtype=int),
+                'correlation': pd.DataFrame(), 'boxplot_figure': None, 'heatmap_figure': None}
+
+    # mode() returns a table; take its first row (first mode if several values tie)
+    modes = numeric.mode()
+    mode = modes.iloc[0] if not modes.empty else pd.Series(np.nan, index=numeric.columns)
 
     # ---------- Step 1: descriptive statistics, as a table ----------
     stats = pd.DataFrame({
         'mean': numeric.mean(),
         'median': numeric.median(),
-        'mode': numeric.mode().iloc[0],      # first mode if several values tie
+        'mode': mode,
         'variance': numeric.var(),
         'std': numeric.std(),
         'min': numeric.min(),
